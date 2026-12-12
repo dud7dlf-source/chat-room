@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>경또서또현또로또의 즐거운 채팅</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ background:#090910;
+ color:white;
+ font-family:Arial,sans-serif;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:22px;
+}
+.container{
+ width:100%;
+ max-width:420px;
+ background:#151520;
+ border:1px solid #302344;
+ border-radius:22px;
+ padding:27px 22px;
+ box-shadow:0 10px 50px #542b8830;
+}
+.logo{text-align:center;margin-bottom:27px}
+.logo h1{
+ font-size:25px;
+ line-height:1.5;
+ color:#d5b8ff;
+ margin:0;
+}
+.logo p{
+ color:#858195;
+ font-size:11px;
+ letter-spacing:3px;
+}
+h2{text-align:center;font-size:21px}
+.desc{
+ text-align:center;
+ color:#9995a8;
+ font-size:13px;
+ margin-bottom:25px;
+}
+.tabs{display:flex;gap:8px;margin-bottom:20px}
+.tabs button{
+ flex:1;padding:12px;
+ border:1px solid #393044;
+ border-radius:10px;
+ background:#211d2b;
+ color:#aaa;
+}
+.tabs button.active{
+ background:#7542b5;
+ color:white;
+ border-color:#7542b5;
+}
+label{display:block;font-size:13px;margin:15px 0 7px}
+input{
+ width:100%;
+ padding:14px;
+ border-radius:10px;
+ border:1px solid #393044;
+ background:#0d0d16;
+ color:white;
+ outline:none;
+}
+input:focus{border-color:#a66bff}
+.mainbtn{
+ width:100%;
+ padding:15px;
+ margin-top:22px;
+ border:0;
+ border-radius:11px;
+ background:linear-gradient(100deg,#7440b5,#a45ce0);
+ color:white;
+ font-weight:bold;
+ font-size:15px;
+}
+.notice{
+ background:#211b2c;
+ color:#c6a9ec;
+ padding:13px;
+ border-radius:10px;
+ font-size:12px;
+ line-height:1.6;
+ margin-top:20px;
+}
+#message{
+ text-align:center;
+ font-size:13px;
+ color:#d2b4ff;
+ margin-top:15px;
+ line-height:1.6;
+}
+footer{
+ text-align:center;
+ color:#656174;
+ font-size:10px;
+ margin-top:25px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+ <header class="logo">
+  <h1>경또서또현또로또의<br>즐거운 채팅</h1>
+  <p>PRIVATE COMMUNITY</p>
+ </header>
+
+ <h2>우리만의 채팅 공간</h2>
+ <p class="desc">함께 이야기하고 즐기는 비밀 공간</p>
+
+ <div class="tabs">
+  <button id="loginTab" class="active"
+   onclick="showForm('login')">로그인</button>
+  <button id="joinTab"
+   onclick="showForm('join')">가입 신청</button>
+ </div>
+
+ <form id="loginForm">
+  <label>아이디</label>
+  <input type="text" placeholder="아이디 입력">
+  <label>비밀번호</label>
+  <input type="password" placeholder="비밀번호 입력">
+  <button class="mainbtn" type="submit">로그인</button>
+ </form>
+
+ <form id="joinForm" hidden>
+  <label>원하는 아이디</label>
+  <input type="text" placeholder="아이디 입력">
+  <label>닉네임</label>
+  <input type="text" placeholder="채팅에서 사용할 닉네임">
+  <label>비밀번호</label>
+  <input type="password" placeholder="비밀번호 입력">
+  <button class="mainbtn" type="submit">가입 신청하기</button>
+ </form>
+
+ <div id="message"></div>
+
+ <div class="notice">
+  🔒 이곳은 비공개 커뮤니티입니다.<br>
+  가입 신청 후 관리자의 승인을 받아야 입장할 수 있습니다.
+ </div>
+
+ <footer>AUTHORIZED MEMBERS ONLY · PRIVATE CHAT</footer>
+</div>
+
+<script>
+function showForm(type){
+ const login=type==='login';
+ document.getElementById('loginForm').hidden=!login;
+ document.getElementById('joinForm').hidden=login;
+ document.getElementById('loginTab').classList.toggle('active',login);
+ document.getElementById('joinTab').classList.toggle('active',!login);
+ document.getElementById('message').textContent='';
+}
+document.querySelectorAll('form').forEach(form=>{
+ form.addEventListener('submit',function(e){
+  e.preventDefault();
+  document.getElementById('message').textContent=
+  '아직 회원 시스템이 연결되지 않았어요. 다음 단계에서 연결할게요!';
+ });
+});
+</script>
+</body>
+</html>
