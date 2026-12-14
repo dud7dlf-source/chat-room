@@ -5,9 +5,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>경또서또현또로또의 즐거운 채팅</title>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#100c19;color:white;font-family:Arial,sans-serif;padding:20px}
@@ -25,6 +27,7 @@ button{background:#8955d4;color:white;font-weight:bold}
 #status{font-size:13px;color:#ffaaaa;overflow-wrap:anywhere}
 </style>
 </head>
+
 <body>
 <main>
 <h1>경또서또현또로또의 즐거운 채팅</h1>
@@ -36,6 +39,7 @@ button{background:#8955d4;color:white;font-weight:bold}
   <input id="loginPw" type="password" placeholder="비밀번호">
   <button onclick="login()">로그인</button>
  </div>
+
  <div class="panel">
   <h2>회원가입 신청</h2>
   <input id="newId" placeholder="원하는 아이디">
@@ -56,10 +60,12 @@ button{background:#8955d4;color:white;font-weight:bold}
   <h2 id="welcome">채팅방</h2>
   <button onclick="logout()">로그아웃</button>
  </div>
+
  <div id="admin" class="panel hidden">
   <h2>가입 승인 관리</h2>
   <div id="requests"></div>
  </div>
+
  <div class="panel">
   <h2>메인 채팅방</h2>
   <div id="messages"></div>
@@ -67,92 +73,117 @@ button{background:#8955d4;color:white;font-weight:bold}
   <button onclick="sendMessage()">보내기</button>
  </div>
 </section>
+
 <p id="status"></p>
 </main>
 
 <script>
-// 1. Firebase 콘솔의 웹 앱 구성 코드로 교체
- const firebaseConfig = {
-  apiKey: "AIzaSyAZ8YoCFNzSQCJnX0knTQnwn5RNCRz-rlI",
-  authDomain: "chat-room-f775b.firebaseapp.com",
-  databaseURL: "https://chat-room-f775b-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "chat-room-f775b",
-  storageBucket: "chat-room-f775b.firebasestorage.app",
-  messagingSenderId: "706637667736",
-  appId: "1:706637667736:web:d7661f008c0d692a059fed",
-  measurementId: "G-FSHRWGT3SR"
+const firebaseConfig = {
+ apiKey: "AIzaSyAZ8YoCFNzSQCJnX0knTQnwn5RNCRz-rlI",
+ authDomain: "chat-room-f775b.firebaseapp.com",
+ databaseURL: "https://chat-room-f775b-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId: "chat-room-f775b",
+ storageBucket: "chat-room-f775b.firebasestorage.app",
+ messagingSenderId: "706637667736",
+ appId: "1:706637667736:web:d7661f008c0d692a059fed",
+ measurementId: "G-FSHRWGT3SR"
+};
 
-// 2. Firebase Authentication 관리자 계정의 UID 입력
 const ADMIN_UID = "x2L2fw6R4hUhtFPacie6EKHomvD2";
 
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth();
-const db=firebase.database();
-const el=id=>document.getElementById(id);
-const statusMsg=(s)=>el("status").textContent=s;
+
+const auth = firebase.auth();
+const db = firebase.database();
+const el = id => document.getElementById(id);
+const statusMsg = s => el("status").textContent = s;
 
 function emailFor(id){
  return id.includes("@") ? id.trim() : id.trim().toLowerCase()+"@chat-room.local";
 }
 
 async function signup(){
- const id=el("newId").value.trim();
- const nick=el("newNick").value.trim();
- const pw=el("newPw").value;
+ const id = el("newId").value.trim();
+ const nick = el("newNick").value.trim();
+ const pw = el("newPw").value;
+
  if(!/^[a-zA-Z0-9_]{3,20}$/.test(id)){
   statusMsg("아이디는 영문, 숫자, 밑줄 3~20자로 입력해 줘.");
   return;
  }
- if(!nick || nick.length>20 || pw.length<6){
+
+ if(!nick || nick.length > 20 || pw.length < 6){
   statusMsg("닉네임을 입력하고 비밀번호는 6자 이상으로 해 줘.");
   return;
  }
+
  try{
-  const c=await auth.createUserWithEmailAndPassword(emailFor(id),pw);
+  const c = await auth.createUserWithEmailAndPassword(emailFor(id),pw);
+
   await db.ref("requests/"+c.user.uid).set({
-   id,nickname:nick,status:"pending",
+   id,
+   nickname:nick,
+   status:"pending",
    createdAt:firebase.database.ServerValue.TIMESTAMP
   });
+
   statusMsg("가입 신청 완료! 관리자 승인을 기다려 줘.");
- }catch(e){statusMsg("가입 오류: "+e.message);}
+ }catch(e){
+  statusMsg("가입 오류: "+e.message);
+ }
 }
 
 async function login(){
+ statusMsg("로그인 중...");
+
  try{
   await auth.signInWithEmailAndPassword(
-   emailFor(el("loginId").value.trim()),el("loginPw").value
+   emailFor(el("loginId").value.trim()),
+   el("loginPw").value
   );
- }catch(e){statusMsg("로그인 오류: "+e.message);}
+ }catch(e){
+  statusMsg("로그인 오류: "+e.message);
+ }
 }
 
-function logout(){auth.signOut();}
+function logout(){
+ auth.signOut();
+}
 
-let messageListener=null;
+let messageListener = null;
+
 function showOnly(id){
  ["auth","waiting","chat"].forEach(x=>el(x).classList.add("hidden"));
- if(id)el(id).classList.remove("hidden");
+ if(id) el(id).classList.remove("hidden");
 }
 
 auth.onAuthStateChanged(async user=>{
  if(messageListener){
   db.ref("messages/main").off("value",messageListener);
-  messageListener=null;
+  messageListener = null;
  }
- if(!user){showOnly("auth");return;}
+
+ if(!user){
+  showOnly("auth");
+  return;
+ }
+
  try{
-  if(user.uid===ADMIN_UID){
+  if(user.uid === ADMIN_UID){
    showOnly("chat");
    el("admin").classList.remove("hidden");
-   el("welcome").textContent="관리자님 환영해!";
+   el("welcome").textContent = "관리자님 환영해!";
    loadRequests();
    loadMessages();
    return;
   }
-  const snap=await db.ref("members/"+user.uid).get();
-  if(snap.exists() && snap.val().approved===true){
+
+  const snap = await db.ref("members/"+user.uid).get();
+
+  if(snap.exists() && snap.val().approved === true){
    showOnly("chat");
    el("admin").classList.add("hidden");
-   el("welcome").textContent=snap.val().nickname+"님 환영해!";
+   el("welcome").textContent = snap.val().nickname+"님 환영해!";
    loadMessages();
   }else{
    showOnly("waiting");
@@ -165,18 +196,23 @@ auth.onAuthStateChanged(async user=>{
 
 function loadRequests(){
  db.ref("requests").on("value",snap=>{
-  const area=el("requests");
+  const area = el("requests");
   area.replaceChildren();
+
   snap.forEach(child=>{
-   const r=child.val();
-   if(!r || r.status!=="pending")return;
-   const box=document.createElement("div");
-   box.className="panel";
-   const name=document.createElement("p");
-   name.textContent=r.nickname+" ("+r.id+")";
-   const btn=document.createElement("button");
-   btn.textContent="승인";
-   btn.onclick=()=>approve(child.key,r);
+   const r = child.val();
+   if(!r || r.status !== "pending") return;
+
+   const box = document.createElement("div");
+   box.className = "panel";
+
+   const name = document.createElement("p");
+   name.textContent = r.nickname+" ("+r.id+")";
+
+   const btn = document.createElement("button");
+   btn.textContent = "승인";
+   btn.onclick = ()=>approve(child.key,r);
+
    box.append(name,btn);
    area.append(box);
   });
@@ -186,54 +222,78 @@ function loadRequests(){
 async function approve(uid,r){
  try{
   await db.ref("members/"+uid).set({
-   nickname:r.nickname,approved:true
+   nickname:r.nickname,
+   approved:true
   });
+
   await db.ref("requests/"+uid+"/status").set("approved");
+
   statusMsg("승인 완료!");
- }catch(e){statusMsg("승인 오류: "+e.message);}
+ }catch(e){
+  statusMsg("승인 오류: "+e.message);
+ }
 }
 
 function loadMessages(){
- const ref=db.ref("messages/main").limitToLast(100);
- messageListener=snap=>{
-  const area=el("messages");
+ const ref = db.ref("messages/main").limitToLast(100);
+
+ messageListener = snap=>{
+  const area = el("messages");
   area.replaceChildren();
+
   snap.forEach(child=>{
-   const m=child.val();
-   const box=document.createElement("div");
-   box.className="msg";
-   const name=document.createElement("b");
-   name.textContent=(m.nickname||"회원")+": ";
-   const content=document.createElement("span");
-   content.textContent=m.text||"";
+   const m = child.val();
+
+   const box = document.createElement("div");
+   box.className = "msg";
+
+   const name = document.createElement("b");
+   name.textContent = (m.nickname || "회원")+": ";
+
+   const content = document.createElement("span");
+   content.textContent = m.text || "";
+
    box.append(name,content);
    area.append(box);
   });
-  area.scrollTop=area.scrollHeight;
+
+  area.scrollTop = area.scrollHeight;
  };
+
  ref.on("value",messageListener);
 }
 
 async function sendMessage(){
- const text=el("messageInput").value.trim();
- const user=auth.currentUser;
- if(!text || !user)return;
+ const text = el("messageInput").value.trim();
+ const user = auth.currentUser;
+
+ if(!text || !user) return;
+
  try{
-  let nickname="관리자";
-  if(user.uid!==ADMIN_UID){
-   const snap=await db.ref("members/"+user.uid).get();
-   if(!snap.exists() || snap.val().approved!==true){
+  let nickname = "관리자";
+
+  if(user.uid !== ADMIN_UID){
+   const snap = await db.ref("members/"+user.uid).get();
+
+   if(!snap.exists() || snap.val().approved !== true){
     statusMsg("승인된 회원만 채팅할 수 있어.");
     return;
    }
-   nickname=snap.val().nickname;
+
+   nickname = snap.val().nickname;
   }
+
   await db.ref("messages/main").push({
-   uid:user.uid,nickname,text,
+   uid:user.uid,
+   nickname,
+   text,
    createdAt:firebase.database.ServerValue.TIMESTAMP
   });
-  el("messageInput").value="";
- }catch(e){statusMsg("메시지 전송 오류: "+e.message);}
+
+  el("messageInput").value = "";
+ }catch(e){
+  statusMsg("메시지 전송 오류: "+e.message);
+ }
 }
 </script>
 </body>
